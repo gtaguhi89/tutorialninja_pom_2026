@@ -12,8 +12,8 @@ on:
         type: choice
         options:
           - all
-          - menu
           - currency
+          - menu
           - search
         default: all
 
@@ -39,15 +39,15 @@ jobs:
         if: ${{ github.event.inputs.test_suite == 'all' }}
         run: npx playwright test
 
-      - name: Run Menu tests
-        if: ${{ github.event.inputs.test_suite == 'menu' }}
-        run: npx playwright test --grep @menu
-
       - name: Run Currency tests
         if: ${{ github.event.inputs.test_suite == 'currency' }}
         run: npx playwright test --grep @currency
-      
-      - name: Run Search tests
+
+      - name: Run Menu tests
+        if: ${{ github.event.inputs.test_suite == 'menu' }}
+        run: npx playwright test --grep menu
+
+      - name: Run search tests
         if: ${{ github.event.inputs.test_suite == 'search' }}
         run: npx playwright test --grep @search
 
