@@ -1,0 +1,159 @@
+import {test, expect} from '@playwright/test';
+
+test.beforeEach(async({page})=>{
+    await page.goto('https://tutorialsninja.com/demo/index.php?route=common/home');
+    await page.getByRole('link', { name: ' My Account' }).click();
+    await page.getByRole('link', { name: 'Login' }).click();
+});
+
+test.skip(({browserName}) => browserName === 'webkit', 'Skipping wibkit in Windows');
+
+test.describe('Login', ()=>{
+
+     test('Login with valid email and valid password', async({page})=>{
+         
+
+        await page.goto('https://tutorialsninja.com/demo/index.php?route=account/login');
+        await expect(page).toHaveTitle('Account Login');
+
+        await page.getByRole('textbox', { name: 'E-Mail Address' }).click();
+        await page.getByRole('textbox', { name: 'E-Mail Address' }).fill('gtaguhi89@gmail.com');
+        await page.getByRole('textbox', { name: 'Password' }).click();
+        await page.getByRole('textbox', { name: 'Password' }).fill('qqww1212');
+        await page.getByRole('button', { name: 'Login' }).click();
+
+        await expect(page.getByRole('link', { name: ' My Account' })).toBeVisible();
+        //await expect(page).toHaveURL('https://tutorialsninja.com/demo/index.php?route=account/account');
+        await expect(page).toHaveTitle('My Account');
+
+        
+         //Logout after successful login
+        await page.getByRole('link', { name: 'Logout' }).click();
+
+        await expect(page).toHaveURL('https://tutorialsninja.com/demo/index.php?route=account/logout');
+        await expect(page).toHaveTitle('Account Logout');
+
+        await expect(page.getByRole('heading', { name: 'Account Logout' })).toBeVisible();
+        await expect(page.getByText('You have been logged off your')).toBeVisible();
+        await expect(page.getByText('Your shopping cart has been')).toBeVisible();
+
+         await page.getByRole('link', { name: 'Continue' }).click();
+
+         await expect(page).toHaveURL('https://tutorialsninja.com/demo/index.php?route=common/home');
+         await expect(page).toHaveTitle('Your Store');
+     });
+
+     test('Session persists after page refresh', async({page})=>{
+      
+           await page.getByRole('textbox', { name: 'E-Mail Address' }).click();
+           await page.getByRole('textbox', { name: 'E-Mail Address' }).fill('gtaguhi89@gmail.com');
+           await page.getByRole('textbox', { name: 'Password' }).click();
+           await page.getByRole('textbox', { name: 'Password' }).fill('qqww1212');
+           await page.getByRole('button', { name: 'Login' }).click();
+
+           // Assert login success BEFORE refresh
+          await expect(page.getByText ('Edit your account information' )).toBeVisible();
+          await expect(page).toHaveURL('https://tutorialsninja.com/demo/index.php?route=account/account');
+
+          // Refresh the page
+           await page.reload();
+
+          // Assert session is still active AFTER refresh
+          await expect(page.getByText ('Edit your account information' )).toBeVisible();
+          await expect(page).toHaveURL('https://tutorialsninja.com/demo/index.php?route=account/account');
+
+
+     });
+
+      test('Valid email and invalid password', async({page})=>{
+
+         await page.getByRole('textbox', { name: 'E-Mail Address' }).click();
+         await page.getByRole('textbox', { name: 'E-Mail Address' }).fill('gtaguhi89@gmail.com');
+         await page.getByRole('textbox', { name: 'Password' }).click();
+         await page.getByRole('textbox', { name: 'Password' }).fill('ghghghjk');
+         await page.getByRole('button', { name: 'Login' }).click();
+
+         await expect(page.getByText('Warning: No match for E-Mail')).toBeVisible();
+      });
+
+
+      //    //Invalid email and valid password
+      test('Invalid email and valid password', async({page})=>{
+
+         await page.getByRole('textbox', { name: 'E-Mail Address' }).click();
+         await page.getByRole('textbox', { name: 'E-Mail Address' }).fill('tag@gmail.com');
+         await page.getByRole('textbox', { name: 'Password' }).click();
+         await page.getByRole('textbox', { name: 'Password' }).fill('qqww1212');
+         await page.getByRole('button', { name: 'Login' }).click();
+
+         await expect(page.locator('.alert-danger')).toBeVisible();
+
+      });
+
+      test('Invalid email and invalid password', async({page})=>{
+
+          await page.getByRole('textbox', { name: 'E-Mail Address' }).click();
+          await page.getByRole('textbox', { name: 'E-Mail Address' }).fill('tag@gmail.com');
+          await page.getByRole('textbox', { name: 'Password' }).click();
+          await page.getByRole('textbox', { name: 'Password' }).fill('ghghjkjk');
+         await page.getByRole('button', { name: 'Login' }).click();
+
+        // await expect(page.getByText('Warning: No match for E-Mail')).toBeVisible();
+         await expect(page.locator('.alert-danger')).toBeVisible();
+         
+
+      });
+
+      test('Empty email and empty password', async({page})=>{
+           await page.getByRole('button', { name: 'Login' }).click();
+
+          // await expect(page.getByText('Warning: No match for E-Mail')).toBeVisible();
+           await expect(page.locator('.alert-danger')).toBeVisible();
+
+      });
+
+      test('Empty email and filled password', async({page})=>{
+
+          
+          await page.getByRole('textbox', { name: 'Password' }).click();
+          await page.getByRole('textbox', { name: 'Password' }).fill('qqww1212');
+          await page.getByRole('button', { name: 'Login' }).click();
+
+      //    await expect(page.getByText('Warning: No match for E-Mail')).toBeVisible()
+         await expect(page.locator('.alert-danger')).toBeVisible();
+        });
+
+      test('Filled email and empty password',async({page})=>{
+             await page.getByRole('textbox', { name: 'E-Mail Address' }).click();
+             await page.getByRole('textbox', { name: 'E-Mail Address' }).fill('gtaguhi89@gmail.com');
+             await page.getByRole('button', { name: 'Login' }).click();
+
+             //await expect(page.getByText('Warning: No match for E-Mail')).toBeVisible();
+             await expect(page.locator('.alert-danger')).toBeVisible();
+      });
+
+      test('Invalid email format', async({page})=>{
+
+           await page.getByRole('textbox', { name: 'E-Mail Address' }).click();
+           await page.getByRole('textbox', { name: 'E-Mail Address' }).fill('tagmail.com');
+           await page.getByRole('textbox', { name: 'Password' }).click();
+           await page.getByRole('textbox', { name: 'Password' }).fill('qqww1212');
+           await page.getByRole('button', { name: 'Login' }).click();
+
+          //await expect(page.getByText('Warning: No match for E-Mail')).toBeVisible()
+           await expect(page.locator('.alert-danger')).toBeVisible();
+      });
+
+      test('Email with leading and trailing spaces', async({page})=>{
+
+            await page.getByRole('textbox', { name: 'E-Mail Address' }).click();
+            await page.getByRole('textbox', { name: 'E-Mail Address' }).fill('   gtaguhi89@gmail.com.  ');
+            await page.getByRole('textbox', { name: 'Password' }).click();
+            await page.getByRole('textbox', { name: 'Password' }).fill('qqww1212');
+            await page.getByRole('button', { name: 'Login' }).click();
+
+            //await expect(page.getByText('Warning: No match for E-Mail')).toBeVisible();
+            await expect(page).toHaveURL('https://tutorialsninja.com/demo/index.php?route=account/login');
+      });
+
+});
